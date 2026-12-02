@@ -5,6 +5,7 @@
 #pragma region setup
 
 // Defining ports
+// am short
 pros::Controller master(pros::E_CONTROLLER_MASTER);
 pros::MotorGroup right_mg({10, 2, 8}, pros::MotorGearset::blue); //ports of the right side, blue cartridges
 pros::MotorGroup left_mg({-20, -14, -17}, pros::MotorGearset::blue); //negative means it spins the other way.
