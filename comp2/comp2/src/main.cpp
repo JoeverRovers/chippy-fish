@@ -259,7 +259,7 @@ void PIDtuna(){
 }
 #pragma region real
 
-bool sensortesty = false;
+bool sensortesty = true;
 bool closedon = false;
 void opcontrol() { 
 
@@ -331,17 +331,15 @@ void opcontrol() {
             autonleft(-1);
         }
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)){
-            sensortesty = !sensortesty;
+            sensortesty = true;
 
         }
         if(sensortesty){
             if(clawsensor.get() < 30 && !closedon){
                 // 40 mm = 4 cm
                 closeclaw();
-            }
-            else{
-                openclaw();
-            }
+                sensortesty = false;
+            } 
         }
         pros::delay(20);
         // if(sensortesty){
