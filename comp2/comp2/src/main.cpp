@@ -140,12 +140,71 @@ void competition_initialize() {}
  */
 
 
-//setup functions
+#pragma region setup functions
+
 void openclaw(){
     piston.set_value(false);
 }
-
 void closeclaw(){
+    piston.set_value(true);
+}
+void togglesforward(int time_in_milliseconds) {
+    toggles.move(127);
+    pros::delay(time_in_milliseconds);
+    toggles.move_velocity(0);     
+}
+void togglesback(int time_in_milliseconds) {
+    toggles.move(-127);
+    pros::delay(time_in_milliseconds);
+    toggles.move_velocity(0);     
+}
+
+void liftrise(int time_in_milliseconds) {
+    rightliftmotor.move(100);
+    lefttliftmotor.move(100);
+    pros::delay(time_in_milliseconds);
+    rightliftmotor.move_velocity(0);
+    lefttliftmotor.move_velocity(0);     
+}
+void liftlower(int time_in_milliseconds) {
+    rightliftmotor.move(-100);
+    lefttliftmotor.move(-100);
+    pros::delay(time_in_milliseconds);
+    rightliftmotor.move_velocity(0);
+    lefttliftmotor.move_velocity(0);     
+}
+void liftup() {
+    rightliftmotor.move(100);
+    lefttliftmotor.move(100);
+    pros::delay(300);
+    rightliftmotor.move_velocity(0);
+    lefttliftmotor.move_velocity(0); 
+}
+void liftdown() {
+    rightliftmotor.move(-67);
+    lefttliftmotor.move(-67);
+    pros::delay(300);
+    rightliftmotor.move_velocity(0);
+    lefttliftmotor.move_velocity(0); 
+}
+
+void turntoheading(int direction_in_degrees, int time_in_milliseconds) {
+    chassis.turnToHeading(direction_in_degrees, time_in_milliseconds); pros::delay(time_in_milliseconds);
+}
+void movetopoint(int x_in_inches, int y_in_inches, int time_in_milliseconds) {
+    chassis.moveToPoint(x_in_inches, y_in_inches, time_in_milliseconds); pros::delay(time_in_milliseconds);
+}
+void wait(int time_in_milliseconds) {
+    pros::delay(time_in_milliseconds);
+}
+
+void movemotor(int voltage, int time_in_milliseconds) {
+    wait(time_in_milliseconds);
+}
+void retractpiston(pros::ADIDigitalOut piston) {
+    piston.set_value(false);
+}
+void extendpiston(pros::ADIDigitalOut piston) {
     piston.set_value(true);
 }
 
@@ -157,7 +216,6 @@ void firstheight(){
     rightliftmotor.move_velocity(0);
     lefttliftmotor.move_velocity(0); 
 }
-
 void firstscoreheight(){
     // guestimation
     rightliftmotor.move(-30);
@@ -167,8 +225,35 @@ void firstscoreheight(){
     lefttliftmotor.move_velocity(0); 
 }
 
+#pragma endregion functions
+
 // might need to swap pistons ,n ot sure
 
+
+void tests() {
+    chassis.setPose(0, 0, 0);
+
+    openclaw();
+    wait(1000);
+    closeclaw();
+    wait(1000);
+
+    togglesforward(1000);
+    wait(1000);
+    togglesback(1000);
+    wait(1000);
+
+    liftrise(1000);
+    wait(1000);
+    liftlower(1000);
+    wait(1000);
+
+    turntoheading(90, 1000);
+    wait(1000);
+    movetopoint(24, 0, 1000);
+    wait(1000);
+
+}
 
 void autontemplate() {
     /*
@@ -235,10 +320,6 @@ void autonleft(int left){
 
 }
 
-void autonright(){
-    autonleft(-1);
-}
-
 void testscorestuff(){
     firstheight();
     chassis.setPose(0,0,0);
@@ -257,52 +338,40 @@ void PIDtuna(){
     // chassis.turnToHeading(90, 100000);
     chassis.moveToPoint(0, 24, 4000);
 }
+
 #pragma region real
 
 bool sensortesty = false;
-bool closedon = false;
+int lastopen;
+
 void opcontrol() { 
 
     while (true) {
-
-        // printf("right\n", rightliftmotor.get_position());
-        // printf("leftt\n", lefttliftmotor.get_position());
-        // pros::lcd::print(1,"right" + (int)(rightliftmotor.get_position()));
-        // pros::lcd::print(2,"left" + (int)(lefttliftmotor.get_position()));
-        // pros::lcd::print(2, std::to_string(rightliftmotor.get_position()));
-        // printf("distance%d", clawsensor.get());
-        // printf("confidence%d ", clawsensor.get_confidence());
-        // printf("size%d ", clawsensor.get_object_size());
-        // printf("lIFT Position: %lf\n",rightliftmotor.get_position());
-        // printf("lIFT angle: %lf\n",spinny.get_angle());
-        printf("toggles positions%d", toggles.get_position());
-
         // wonky drive
         int dir = master.get_analog(ANALOG_LEFT_Y) + master.get_analog(ANALOG_RIGHT_Y);
         int turn = master.get_analog(ANALOG_LEFT_X);
         
         right_mg.move(dir - turn);
         left_mg.move(dir + turn);
-        // if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)){
-        //     rightliftmotor.move_absolute(-100.0,100);
-        //     lefttliftmotor.move_absolute(100.0,100);
-        //     while (!((rightliftmotor.get_position() > -105) && (rightliftmotor.get_position() < 95))) {
-        //     // Continue running this loop as long as the motor is not within +-5 units of its goal
-        //     pros::delay(2);
-        //     }
-        // }
+
+        //claw
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)){
             openclaw();
+            lastopen = pros::millis();
         }
         else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_B)){
             closeclaw();
         }
+
+        //toggles
         if (master.get_digital(pros::E_CONTROLLER_DIGITAL_X)){
             toggles.move(127);
         }
         else{
             toggles.move(0);
         }
+
+        //lift
         if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R1)){
             rightliftmotor.move(127);
             lefttliftmotor.move(127);
@@ -311,48 +380,30 @@ void opcontrol() {
             rightliftmotor.move(-67);
             lefttliftmotor.move(-67);
         }
-        // else if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)){
-        //     autonright();
-        // }
-        // else if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)){
-        //     autonleft(1);
-        // }
         else{
             rightliftmotor.move_velocity(0);
             lefttliftmotor.move_velocity(0);
         }
-        // if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_DOWN)){
-        //     testscorestuff();
-        // }
+
+        //auton
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)){
-            autonleft(1);
+            tests();
+            //autonleft(1);
         }
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)){
             autonleft(-1);
         }
+
+        //distance sensor on claw claw sensor - endisable
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)){
             sensortesty = !sensortesty;
-
         }
+        //wow it closes on its own lol
         if(sensortesty){
-            if(clawsensor.get() < 30 && !closedon){
-                // 40 mm = 4 cm
-                closeclaw();
-            }
-            else{
-                openclaw();
-            }
+            if(clawsensor.get() < 30 && lastopen - pros::millis() >= 3000) closeclaw();
+            else openclaw();
         }
-        pros::delay(20);
-        // if(sensortesty){
-        //     if(clawsensor.get() < 40){
-        //         // 40 mm = 4 cm
-        //         closeclaw();
-        //     }
-        //     else{
-        //         openclaw();
-        //     }
-        // }
+        
         pros::delay(20);
     }
 }
