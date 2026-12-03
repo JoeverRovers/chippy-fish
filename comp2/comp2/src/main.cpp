@@ -48,7 +48,7 @@ lemlib::OdomSensors sensors(&vertical_tracking_wheel, // vertical tracking wheel
 
 //calibrate this
 // I guestimate pid 
-lemlib::ControllerSettings lateral_controller(2, // proportional gain (kP)
+lemlib::ControllerSettings lateral_controller(7, // proportional gain (kP)
                                               0, // integral gain (kI)
                                               1, // derivative gain (kD)
                                               3, // anti windup
@@ -149,14 +149,14 @@ void openclaw(){
 void closeclaw(){
     piston.set_value(true);
 }
-void togglesforward(int time_in_milliseconds) {
+void toggleforward() {
     toggles.move(127);
-    pros::delay(time_in_milliseconds);
+    pros::delay(500); //adjust
     toggles.move_velocity(0);     
 }
-void togglesback(int time_in_milliseconds) {
+void toggleback() {
     toggles.move(-127);
-    pros::delay(time_in_milliseconds);
+    pros::delay(500);
     toggles.move_velocity(0);     
 }
 
@@ -239,9 +239,9 @@ void tests() {
     closeclaw();
     wait(1000);
 
-    togglesforward(1000);
+    toggleforward();
     wait(1000);
-    togglesback(1000);
+    toggleback();
     wait(1000);
 
     liftrise(1000);
@@ -281,6 +281,65 @@ void autontemplate() {
 	*/
 
 }
+
+void autonskillsreal() {
+    /*
+    any comments you have. you can have more than 2 steps
+
+    0. starting position (x, y)
+    1. step 1 (x, y)
+    2. step 2 (x, y)
+    */
+
+    #pragma region 0. starting position
+    closeclaw();
+	chassis.setPose(60, 0, 0); //start at (60, 0)
+    #pragma endregion 0. starting position
+    
+	#pragma region 1. toggle - (60, 0, 0) - 0 seconds elapsed - claw closed
+	toggleforward(); //this might not work
+    movetopoint(60, 60, 3000);
+    #pragma endregion 1. toggle - (60, 0, 0) - 0 seconds elapsed - claw closed
+    
+	#pragma region 2. load - (60, 60, 0) - 3.5 seconds elapsed - claw closed
+	openclaw();
+    turntoheading(90, 1000);
+    movetopoint(67, 24, 3000); //adjust hahaha 676767
+    closeclaw(); //adjust
+    
+    turntoheading(180, 1000);
+    chassis.setPose(60, 60, 0);
+    movetopoint(60, 24, 3000);
+    #pragma endregion 2. load - (60, 60, 0) - 3.5 seconds elapsed - claw closed
+    
+    #pragma region 3. score - (60, 24, 180) - 5.5 seconds elapsed - claw closed
+    liftup();
+    turntoheading(270, 1000);
+    movetopoint(55, 24, 3000); //adjust
+    liftdown();
+    openclaw();
+    #pragma endregion 3. score - (60, 24, 180) - 5.5 seconds elapsed - claw closed
+
+    #pragma region 4. gopark1 - (55, 24, 180) - 10.1 seconds elapsed - claw open
+    turntoheading(180, 1000);
+    movetopoint(55, 0, 3000); //adjust
+    #pragma endregion 4. gopark1 - (55, 24, 180) - 10.1 seconds elapsed - claw open
+
+    #pragma region 4. gopark2 - (55, 0, 180) - 14.1 seconds elapsed - claw open
+    turntoheading(270, 1000);
+    movetopoint(6, 0, 3000); //adjust
+    turntoheading(315, 1000);
+    #pragma endregion 4. gopark2 - (55, 0, 180) - 14.1 seconds elapsed - claw open
+
+	/*
+	final:
+	position: (6, 0, 315)
+	time: 19 seconds elapsed
+	claw open
+	*/
+
+}
+
 
 // if left = 1, normal, else, left = -1
 void autonleft(int left){
@@ -392,7 +451,8 @@ void opcontrol() {
             //autonleft(1);
         }
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)){
-            autonleft(-1);
+            PIDtuna();
+            //autonleft(-1);
         }
 
         //distance sensor on claw claw sensor - endisable
