@@ -182,18 +182,18 @@ void liftup() {
     lefttliftmotor.move_velocity(0); 
 }
 void liftdown() {
-    rightliftmotor.move(-67);
-    lefttliftmotor.move(-67);
-    pros::delay(300);
+    rightliftmotor.move(-67 * 0.67);
+    lefttliftmotor.move(-67 * 0.67);
+    pros::delay(180);
     rightliftmotor.move_velocity(0);
     lefttliftmotor.move_velocity(0); 
 }
 
 void turntoheading(int direction_in_degrees, int time_in_milliseconds) {
-    chassis.turnToHeading(direction_in_degrees, time_in_milliseconds); pros::delay(time_in_milliseconds);
+    chassis.turnToHeading(direction_in_degrees, time_in_milliseconds); 
 }
 void movetopoint(int x_in_inches, int y_in_inches, int time_in_milliseconds) {
-    chassis.moveToPoint(x_in_inches, y_in_inches, time_in_milliseconds); pros::delay(time_in_milliseconds);
+    chassis.moveToPoint(x_in_inches, y_in_inches, time_in_milliseconds);
 }
 void wait(int time_in_milliseconds) {
     pros::delay(time_in_milliseconds);
@@ -304,9 +304,11 @@ void autonskillsreal() {
 	#pragma region 2. load - (60, 60, 0) - 3.5 seconds elapsed - claw closed
 	openclaw();
     turntoheading(90, 1000);
-    movetopoint(67, 24, 3000); //adjust hahaha 676767
+    chassis.moveToPoint(67, 60, 3000,{.maxSpeed = 67}); //adjust hahaha 676767
     closeclaw(); //adjust
-    
+
+    chassis.moveToPoint(60, 60, 3000,{.forwards = false});
+
     turntoheading(180, 1000);
     chassis.setPose(60, 60, 0);
     movetopoint(60, 24, 3000);
@@ -316,6 +318,9 @@ void autonskillsreal() {
     liftup();
     turntoheading(270, 1000);
     movetopoint(55, 24, 3000); //adjust
+
+    wait(2000);
+
     liftdown();
     openclaw();
     #pragma endregion 3. score - (60, 24, 180) - 5.5 seconds elapsed - claw closed
@@ -343,7 +348,7 @@ void autonskillsreal() {
 
 // if left = 1, normal, else, left = -1
 void autonleft(int left){
-    chassis.setPose(-58,0,270);
+    chassis.setPose(-64,0,270);
     toggles.move(127);
     pros::delay(500);
     toggles.move(0);
@@ -362,7 +367,7 @@ void autonleft(int left){
 
     chassis.turnToHeading(270 - left*90,1200);
     pros::delay(1200);
-    chassis.moveToPoint(-48,-24,2000);
+    chassis.moveToPoint(-48,-24,3000,{.maxSpeed = 70});
     firstheight();
     pros::delay(2000);
     firstscoreheight();
@@ -401,13 +406,19 @@ void PIDtuna(){
 
 #pragma region real
 
-bool sensortesty = false;
+bool sensortesty = true;
 int lastopen;
 
 void opcontrol() { 
 
     while (true) {
         // wonky drive
+        printf("\ndistance%d", clawsensor.get());
+        printf("confidence%d ", clawsensor.get_confidence());
+        printf("size%d ", clawsensor.get_object_size());
+        printf("toggles%d", toggles.get_position_all());
+        // printf("lIFT Position: %lf\n",rightliftmotor.get_position());
+        // printf("lIFT angle: %lf\n",spinny.get_angle());
         int dir = master.get_analog(ANALOG_LEFT_Y) + master.get_analog(ANALOG_RIGHT_Y);
         int turn = master.get_analog(ANALOG_LEFT_X);
         
@@ -419,7 +430,7 @@ void opcontrol() {
             openclaw();
             lastopen = pros::millis();
         }
-        else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_B)){
+        else if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)){
             closeclaw();
         }
 
@@ -447,11 +458,11 @@ void opcontrol() {
 
         //auton
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)){
-            tests();
+            autonskillsreal();
             //autonleft(1);
         }
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)){
-            PIDtuna();
+            autonleft(1);
             //autonleft(-1);
         }
 
@@ -461,8 +472,8 @@ void opcontrol() {
         }
         //wow it closes on its own lol
         if(sensortesty){
-            if(clawsensor.get() < 30 && lastopen - pros::millis() >= 3000) closeclaw();
-            else openclaw();
+            if(clawsensor.get() < 30 && pros::millis() - lastopen >= 3000) closeclaw();
+            // else openclaw();
         }
         
         pros::delay(20);
