@@ -472,7 +472,7 @@ void opcontrol() {
         }
         //wow it closes on its own lol
         if(sensortesty){
-            if(clawsensor.get() < 30 && pros::millis() - lastopen >= 3000) closeclaw();
+            if(clawsensor.get() < 41 && pros::millis() - lastopen >= 3000) closeclaw();
             // else openclaw();
         }
         
