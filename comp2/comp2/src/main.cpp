@@ -96,6 +96,9 @@ void initialize() {
     while(imu.is_calibrating()){
         pros::delay(10);
     }
+    toggles.set_zero_position_all(0);
+    rightliftmotor.set_zero_position(0);
+    lefttliftmotor.set_zero_position(0);
     chassis.calibrate(); 
     chassis.setPose(0, 0, 0);
     // while (true) {
@@ -404,6 +407,15 @@ void PIDtuna(){
     chassis.moveToPoint(0, 24, 4000);
 }
 
+void spintesty(){
+    toggles.move_relative(1800, 127); // Moves 100 units forward
+    pros::delay(2000);
+    // while (!((toggles.get_position() < 105.0) && (toggles.get_position() > 95.0))) {
+    //     // Continue running this loop as long as the motor is not within +-5 units of its goal
+    //     pros::delay(2);
+    // }
+}
+
 #pragma region real
 
 bool sensortesty = true;
@@ -413,12 +425,17 @@ void opcontrol() {
 
     while (true) {
         // wonky drive
-        printf("\ndistance%d", clawsensor.get());
-        printf("confidence%d ", clawsensor.get_confidence());
-        printf("size%d ", clawsensor.get_object_size());
+        printf("\nleft lift%d", lefttliftmotor.get_position());
+        printf(" right lift%d",rightliftmotor.get_position());
+        // printf("confidence%d ", clawsensor.get_confidence());
+        // printf("size%d ", clawsensor.get_object_size());
         printf("toggles%d", toggles.get_position_all());
         // printf("lIFT Position: %lf\n",rightliftmotor.get_position());
         // printf("lIFT angle: %lf\n",spinny.get_angle());
+
+        // closes claw: variable millis
+        // dirve out, if drove out, then automatically raises the lift
+
         int dir = master.get_analog(ANALOG_LEFT_Y) + master.get_analog(ANALOG_RIGHT_Y);
         int turn = master.get_analog(ANALOG_LEFT_X);
         
@@ -458,7 +475,7 @@ void opcontrol() {
 
         //auton
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)){
-            autonskillsreal();
+            spintesty();
             //autonleft(1);
         }
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)){
