@@ -245,6 +245,37 @@ void spintesty(){
     // }
 }
 
+void liftrel_attempt(int unit_amount,int delay_inms){
+    rightliftmotor.move_relative(unit_amount, 100);
+    lefttliftmotor.move_relative(unit_amount, 100); 
+    pros::delay(delay_inms);
+    rightliftmotor.move_velocity(0);
+    lefttliftmotor.move_velocity(0); 
+}
+
+void rel_liftup(){
+    // lifts to the correct height for auton
+    int amount_to_lift = 900;
+    int amount_to_delay = 1000;
+    rightliftmotor.move_relative(amount_to_lift, 100);
+    lefttliftmotor.move_relative(amount_to_lift, 100); 
+    pros::delay(amount_to_delay);
+    rightliftmotor.move_velocity(0);
+    lefttliftmotor.move_velocity(0); 
+}
+
+void rel_liftdown(){
+    // lift goes down for scoring
+    // change vluaes as needed
+    int amount_to_lift = 900;
+    int amount_to_delay = 1000;
+    rightliftmotor.move_relative(amount_to_lift, 50); //NOTE HOW IT'S SLOWER!
+    lefttliftmotor.move_relative(amount_to_lift, 50); 
+    pros::delay(amount_to_delay);
+    rightliftmotor.move_velocity(0);
+    lefttliftmotor.move_velocity(0); 
+}
+
 void tests() {
     chassis.setPose(0, 0, 0);
 
@@ -382,7 +413,8 @@ void autonleft(int left){
     // // pushes toggles again
     // chassis.moveToPoint(-64,0,1000,{.minSpeed=80});
     chassis.moveToPoint(-49,0,2000,{.forwards=false});
-    chassis.turnToHeading(270 - left*90,1200,{.maxSpeed=30});
+    //FIX chassis.turnToHeading(270 - left*90,1200,{.maxSpeed=30});
+    chassis.turnToHeading(0,2000,{.maxSpeed=30});
     //firstheight();
     pros::delay(1500);
     chassis.moveToPoint(-49,-24,3000,{.maxSpeed = 30});
@@ -417,8 +449,8 @@ void autonleft(int left){
 void autonleftneatskills(int left){  
     chassis.setPose(-60,0,270);
 
-    firstheight(); // 😋😋COMMENT THIS OUT IF YOU GET IT WORKING
-    // rel_liftup(); // 😋😋UNCOMMENT THIS IF YOU GET IT WORKING
+    //firstheight(); // 😋😋COMMENT THIS OUT IF YOU GET IT WORKING
+    rel_liftup(); // 😋😋UNCOMMENT THIS IF YOU GET IT WORKING
 
     chassis.moveToPoint(-58,0,270,{.forwards=false});
     pros::delay(500);
@@ -453,36 +485,39 @@ void autonleftneatskills(int left){
 
 }
 
-void liftrel_attempt(int unit_amount,int delay_inms){
-    rightliftmotor.move_relative(unit_amount, 100);
-    lefttliftmotor.move_relative(unit_amount, 100); 
-    pros::delay(delay_inms);
-    rightliftmotor.move_velocity(0);
-    lefttliftmotor.move_velocity(0); 
+void autonrightneat(int left){  
+    chassis.setPose(-60,0,270);
+
+    //firstheight(); // 😋😋COMMENT THIS OUT IF YOU GET IT WORKING
+    rel_liftup(); // 😋😋UNCOMMENT THIS IF YOU GET IT WORKING
+
+    chassis.moveToPoint(-58,0,270,{.forwards=false});
+    pros::delay(500);
+    spintesty();
+
+    chassis.moveToPoint(-49,0,2000,{.forwards=false});
+    chassis.turnToHeading(0,1200,{.maxSpeed=30});
+    //firstheight();
+    pros::delay(1500);
+    // I CHANGED THINGS STARTING HERE. WENT FROM -24 TO -18 (leeway for aligner carry)
+    chassis.moveToPoint(-49,18,3000,{.maxSpeed = 30});
+    // tries to go a bit more far than it needs for aligner. then sets to where it is acutally at (ngl I think this is a bit different but a few inches won't matter)
+    chassis.setPose(-49,16,0);
+    pros::delay(500);
+
+    firstscoreheight(); // 😋😋COMMENT OUT IF YOU GET RELATIVES WORKING 
+    // rel_liftdown(); // 😋😋UNCOMMENT THIS IF YOU GET RELATIVES WORKING
+
+    openclaw();
+    pros::delay(500);
+
+    chassis.moveToPoint(-49,12,3000,{.forwards=false}); // this is backing off, if code up to this point works you can use it
+
+
+    // the end
+
 }
 
-void rel_liftup(){
-    // lifts to the correct height for auton
-    int amount_to_lift = 900;
-    int amount_to_delay = 1000;
-    rightliftmotor.move_relative(amount_to_lift, 100);
-    lefttliftmotor.move_relative(amount_to_lift, 100); 
-    pros::delay(amount_to_delay);
-    rightliftmotor.move_velocity(0);
-    lefttliftmotor.move_velocity(0); 
-}
-
-void rel_liftdown(){
-    // lift goes down for scoring
-    // change vluaes as needed
-    int amount_to_lift = 900;
-    int amount_to_delay = 1000;
-    rightliftmotor.move_relative(amount_to_lift, 50); //NOTE HOW IT'S SLOWER!
-    lefttliftmotor.move_relative(amount_to_lift, 50); 
-    pros::delay(amount_to_delay);
-    rightliftmotor.move_velocity(0);
-    lefttliftmotor.move_velocity(0); 
-}
 
 void testscorestuff(){
     firstheight();
@@ -570,8 +605,9 @@ void opcontrol() {
             // but not too much or it will be too slow
         }
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)){
+            //autonleftneatskills(1); //was -1
             autonleft(1);
-            //autonleft(-1);
+            //autonrightneat(-1);
         }
 
         //distance sensor on claw claw sensor - endisable
@@ -579,9 +615,9 @@ void opcontrol() {
             sensortesty = !sensortesty;
         }
 
-        if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_DOWN)){
-            autonskillsreal();
-        }
+        //if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_DOWN)){
+        //    autonskillsreal();
+        //}
         //wow it closes on its own lol
         if(sensortesty){
             if(clawsensor.get() < 41 && pros::millis() - lastopen >= 3000) closeclaw();
@@ -594,7 +630,7 @@ void opcontrol() {
 
 void autonomous() {
     // RMEMEER TO FIX THIS!!
-    autonleft(-1);
+    autonleft(1);
 }
 
 #pragma endregion real
