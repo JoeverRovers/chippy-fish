@@ -413,6 +413,77 @@ void autonleft(int left){
 
 }
 
+// if left = 1, normal, else, left = -1
+void autonleftneatskills(int left){  
+    chassis.setPose(-60,0,270);
+
+    firstheight(); // 😋😋COMMENT THIS OUT IF YOU GET IT WORKING
+    // rel_liftup(); // 😋😋UNCOMMENT THIS IF YOU GET IT WORKING
+
+    chassis.moveToPoint(-58,0,270,{.forwards=false});
+    pros::delay(500);
+    spintesty();
+
+    chassis.moveToPoint(-49,0,2000,{.forwards=false});
+    chassis.turnToHeading(270 - left*90,1200,{.maxSpeed=30});
+    //firstheight();
+    pros::delay(1500);
+    // I CHANGED THINGS STARTING HERE. WENT FROM -24 TO -18 (leeway for aligner carry)
+    chassis.moveToPoint(-49,-18,3000,{.maxSpeed = 30});
+    // tries to go a bit more far than it needs for aligner. then sets to where it is acutally at (ngl I think this is a bit different but a few inches won't matter)
+    chassis.setPose(-49,-16,270 - left*90);
+    pros::delay(500);
+
+    firstscoreheight(); // 😋😋COMMENT OUT IF YOU GET RELATIVES WORKING 
+    // rel_liftdown(); // 😋😋UNCOMMENT THIS IF YOU GET RELATIVES WORKING
+
+    openclaw();
+    pros::delay(500);
+
+    chassis.moveToPoint(-49,-12,3000,{.forwards=false}); // this is backing off, if code up to this point works you can use it
+
+    // parking
+    chassis.moveToPoint(-49,0,3000,{.forwards=false});
+
+    chassis.turnToHeading(90,1200);
+
+    chassis.moveToPoint(-12,0,3000);
+
+    // the end
+
+}
+
+void liftrel_attempt(int unit_amount,int delay_inms){
+    rightliftmotor.move_relative(unit_amount, 100);
+    lefttliftmotor.move_relative(unit_amount, 100); 
+    pros::delay(delay_inms);
+    rightliftmotor.move_velocity(0);
+    lefttliftmotor.move_velocity(0); 
+}
+
+void rel_liftup(){
+    // lifts to the correct height for auton
+    int amount_to_lift = 900;
+    int amount_to_delay = 1000;
+    rightliftmotor.move_relative(amount_to_lift, 100);
+    lefttliftmotor.move_relative(amount_to_lift, 100); 
+    pros::delay(amount_to_delay);
+    rightliftmotor.move_velocity(0);
+    lefttliftmotor.move_velocity(0); 
+}
+
+void rel_liftdown(){
+    // lift goes down for scoring
+    // change vluaes as needed
+    int amount_to_lift = 900;
+    int amount_to_delay = 1000;
+    rightliftmotor.move_relative(amount_to_lift, 50); //NOTE HOW IT'S SLOWER!
+    lefttliftmotor.move_relative(amount_to_lift, 50); 
+    pros::delay(amount_to_delay);
+    rightliftmotor.move_velocity(0);
+    lefttliftmotor.move_velocity(0); 
+}
+
 void testscorestuff(){
     firstheight();
     chassis.setPose(0,0,0);
@@ -492,8 +563,11 @@ void opcontrol() {
 
         //auton
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)){
-            spintesty();
-            //autonleft(1);
+            liftrel_attempt(900,1000);
+            // FIRST VARIABLE IS THE TICKS TO SPIN, SECOND IS THE PROS DELAY.
+            // IF YOU CHANGE ONE YOU WILL HAVE TO CHANGE THE OTHER
+            // YOU NEED PROS DELAY!!
+            // but not too much or it will be too slow
         }
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)){
             autonleft(1);
