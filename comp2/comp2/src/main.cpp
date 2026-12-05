@@ -214,17 +214,21 @@ void extendpiston(pros::ADIDigitalOut piston) {
 
 void firstheight(){
     // guestimation
-    rightliftmotor.move(100);
-    lefttliftmotor.move(100);
-    pros::delay(300);
+    //rightliftmotor.move(100); //100
+    //lefttliftmotor.move(100);
+    rightliftmotor.move_velocity(50);
+    lefttliftmotor.move_velocity(50); 
+    pros::delay(600);
     rightliftmotor.move_velocity(0);
     lefttliftmotor.move_velocity(0); 
 }
 void firstscoreheight(){
     // guestimation
-    rightliftmotor.move(-30);
-    lefttliftmotor.move(-30);
-    pros::delay(180);
+    //rightliftmotor.move(-40);
+    //lefttliftmotor.move(-40);
+    rightliftmotor.move_velocity(-50);
+    lefttliftmotor.move_velocity(-50); 
+    pros::delay(350); //was 330
     rightliftmotor.move_velocity(0);
     lefttliftmotor.move_velocity(0); 
 }
@@ -232,7 +236,14 @@ void firstscoreheight(){
 #pragma endregion functions
 
 // might need to swap pistons ,n ot sure
-
+void spintesty(){
+    toggles.move_relative(1800, 127); // Moves 100 units forward
+    pros::delay(2000);
+    // while (!((toggles.get_position() < 105.0) && (toggles.get_position() > 95.0))) {
+    //     // Continue running this loop as long as the motor is not within +-5 units of its goal
+    //     pros::delay(2);
+    // }
+}
 
 void tests() {
     chassis.setPose(0, 0, 0);
@@ -350,14 +361,18 @@ void autonskillsreal() {
 
 
 // if left = 1, normal, else, left = -1
-void autonleft(int left){
-    chassis.setPose(-64,0,270);
-    toggles.move(127);
+void autonleft(int left){  
+    chassis.setPose(-60,0,270);
+    //toggles.move(127);
+    //pros::delay(500);
+    //toggles.move(0);
+    firstheight();
+    chassis.moveToPoint(-58,0,270,{.forwards=false});
     pros::delay(500);
-    toggles.move(0);
+    spintesty();
 
     // chassis.turnToHeading(90, 1500);
-    pros::delay(2000);
+    // pros::delay(2000);
     // chassis.moveToPoint(-61,0,2000,{.minSpeed=80});
     // chassis.moveToPoint(-48,0,1500,{.forwards=false});
     // pros::delay(300);
@@ -366,19 +381,29 @@ void autonleft(int left){
     // pros::delay(300);
     // // pushes toggles again
     // chassis.moveToPoint(-64,0,1000,{.minSpeed=80});
-    chassis.moveToPoint(-48,0,2000,{.forwards=false});
-
-    chassis.turnToHeading(270 - left*90,1200);
-    pros::delay(1200);
-    chassis.moveToPoint(-48,-24,3000,{.maxSpeed = 70});
-    firstheight();
+    chassis.moveToPoint(-49,0,2000,{.forwards=false});
+    chassis.turnToHeading(270 - left*90,1200,{.maxSpeed=30});
+    //firstheight();
+    pros::delay(1500);
+    chassis.moveToPoint(-49,-24,3000,{.maxSpeed = 30});
+    //firstheight();
     pros::delay(2000);
-    firstscoreheight();
     pros::delay(180);
+    chassis.setPose(-48,-18,270);
+    chassis.moveToPoint(-48,-16,3000,{.maxSpeed = 70});
+    pros::delay(500);
+    firstscoreheight();
+    pros::delay(500);
     openclaw();
+    pros::delay(500);
+    //chassis.moveToPoint(-48,-14,270,{.forwards = false});
+    left_mg.move_velocity(-50);
+    right_mg.move_velocity(-50);
+    pros::delay(1000);
+    left_mg.move_velocity(0);
+    right_mg.move_velocity(0);
 
-
-    // firstheight();
+    
     // openclaw();
 
     // pros::delay(2000);
@@ -407,14 +432,6 @@ void PIDtuna(){
     chassis.moveToPoint(0, 24, 4000);
 }
 
-void spintesty(){
-    toggles.move_relative(1800, 127); // Moves 100 units forward
-    pros::delay(2000);
-    // while (!((toggles.get_position() < 105.0) && (toggles.get_position() > 95.0))) {
-    //     // Continue running this loop as long as the motor is not within +-5 units of its goal
-    //     pros::delay(2);
-    // }
-}
 
 #pragma region real
 
@@ -465,8 +482,8 @@ void opcontrol() {
             lefttliftmotor.move(127);
         }
         else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R2)){
-            rightliftmotor.move(-67);
-            lefttliftmotor.move(-67);
+            rightliftmotor.move(-30);
+            lefttliftmotor.move(-30); //was 67
         }
         else{
             rightliftmotor.move_velocity(0);
@@ -486,6 +503,10 @@ void opcontrol() {
         //distance sensor on claw claw sensor - endisable
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)){
             sensortesty = !sensortesty;
+        }
+
+        if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_DOWN)){
+            autonskillsreal();
         }
         //wow it closes on its own lol
         if(sensortesty){
