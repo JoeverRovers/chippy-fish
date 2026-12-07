@@ -392,7 +392,8 @@ void autonskillsreal() {
 
 
 // if left = 1, normal, else, left = -1
-void autonleft(int left){  
+void autonright(int left){  
+    // works????
     chassis.setPose(-60,0,270);
     //toggles.move(127);
     //pros::delay(500);
@@ -414,7 +415,7 @@ void autonleft(int left){
     // chassis.moveToPoint(-64,0,1000,{.minSpeed=80});
     chassis.moveToPoint(-49,0,2000,{.forwards=false});
     //FIX chassis.turnToHeading(270 - left*90,1200,{.maxSpeed=30});
-    chassis.turnToHeading(0,2000,{.maxSpeed=30});
+    chassis.turnToHeading(180,2000,{.maxSpeed=30});
     //firstheight();
     pros::delay(1500);
     chassis.moveToPoint(-49,-24,3000,{.maxSpeed = 30});
@@ -445,6 +446,36 @@ void autonleft(int left){
 
 }
 
+void autonleftneat(int left) {
+    chassis.setPose(-60,0,270);
+
+    //firstheight(); // 😋😋COMMENT THIS OUT IF YOU GET IT WORKING
+    rel_liftup(); // 😋😋UNCOMMENT THIS IF YOU GET IT WORKING
+
+    chassis.moveToPoint(-58,0,270,{.forwards=false});
+    pros::delay(500);
+    spintesty();
+
+    chassis.moveToPoint(-49,0,2000,{.forwards=false});
+    chassis.turnToHeading(270 - left*90,1200,{.maxSpeed=30});
+    //firstheight();
+    pros::delay(1500);
+    // I CHANGED THINGS STARTING HERE. WENT FROM -24 TO -18 (leeway for aligner carry)
+    chassis.moveToPoint(-49,-18,3000,{.maxSpeed = 30});
+    // tries to go a bit more far than it needs for aligner. then sets to where it is acutally at (ngl I think this is a bit different but a few inches won't matter)
+    pros::delay(2000);
+    chassis.setPose(-49,-16,270 - left*90);
+
+    firstscoreheight(); // 😋😋COMMENT OUT IF YOU GET RELATIVES WORKING 
+    // rel_liftdown(); // 😋😋UNCOMMENT THIS IF YOU GET RELATIVES WORKING
+
+    openclaw();
+    pros::delay(500);
+
+    chassis.moveToPoint(-49,-12,3000,{.forwards=false}); // this is backing off, if code up to this point works you can use it
+
+}
+
 // if left = 1, normal, else, left = -1
 void autonleftneatskills(int left){  
     chassis.setPose(-60,0,270);
@@ -463,8 +494,8 @@ void autonleftneatskills(int left){
     // I CHANGED THINGS STARTING HERE. WENT FROM -24 TO -18 (leeway for aligner carry)
     chassis.moveToPoint(-49,-18,3000,{.maxSpeed = 30});
     // tries to go a bit more far than it needs for aligner. then sets to where it is acutally at (ngl I think this is a bit different but a few inches won't matter)
+    pros::delay(2000);
     chassis.setPose(-49,-16,270 - left*90);
-    pros::delay(500);
 
     firstscoreheight(); // 😋😋COMMENT OUT IF YOU GET RELATIVES WORKING 
     // rel_liftdown(); // 😋😋UNCOMMENT THIS IF YOU GET RELATIVES WORKING
@@ -486,6 +517,7 @@ void autonleftneatskills(int left){
 }
 
 void autonrightneat(int left){  
+    //doesn't work???
     chassis.setPose(-60,0,270);
 
     //firstheight(); // 😋😋COMMENT THIS OUT IF YOU GET IT WORKING
@@ -495,15 +527,15 @@ void autonrightneat(int left){
     pros::delay(500);
     spintesty();
 
-    chassis.moveToPoint(-49,0,2000,{.forwards=false});
+    chassis.moveToPoint(-47,0,2000,{.forwards=false});
     chassis.turnToHeading(0,1200,{.maxSpeed=30});
     //firstheight();
     pros::delay(1500);
     // I CHANGED THINGS STARTING HERE. WENT FROM -24 TO -18 (leeway for aligner carry)
-    chassis.moveToPoint(-49,18,3000,{.maxSpeed = 30});
+    chassis.moveToPoint(-47,35,3000,{.maxSpeed = 50});
     // tries to go a bit more far than it needs for aligner. then sets to where it is acutally at (ngl I think this is a bit different but a few inches won't matter)
-    chassis.setPose(-49,16,0);
-    pros::delay(500);
+    chassis.setPose(-47,16,0); //REMOVE THIS???
+    pros::delay(2000);
 
     firstscoreheight(); // 😋😋COMMENT OUT IF YOU GET RELATIVES WORKING 
     // rel_liftdown(); // 😋😋UNCOMMENT THIS IF YOU GET RELATIVES WORKING
@@ -511,13 +543,24 @@ void autonrightneat(int left){
     openclaw();
     pros::delay(500);
 
-    chassis.moveToPoint(-49,12,3000,{.forwards=false}); // this is backing off, if code up to this point works you can use it
+    chassis.moveToPoint(-47,12,3000,{.forwards=false}); // this is backing off, if code up to this point works you can use it
 
 
     // the end
 
 }
 
+void toggleauto() {
+    chassis.setPose(-60,0,270);
+    //toggles.move(127);
+    //pros::delay(500);
+    //toggles.move(0);
+    firstheight();
+    chassis.moveToPoint(-58,0,270,{.forwards=false});
+    pros::delay(500);
+    spintesty();
+    chassis.moveToPoint(-55,0,2000,{.forwards=false});
+}
 
 void testscorestuff(){
     firstheight();
@@ -606,8 +649,11 @@ void opcontrol() {
         }
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)){
             //autonleftneatskills(1); //was -1
-            autonleft(1);
+            //autonleftneat(-1);
+            //autonrightneat(1); //actualy right side??
+            autonleftneat(1);
             //autonrightneat(-1);
+            //toggleauto();
         }
 
         //distance sensor on claw claw sensor - endisable
@@ -630,7 +676,12 @@ void opcontrol() {
 
 void autonomous() {
     // RMEMEER TO FIX THIS!!
-    autonleft(1);
+    //autonleft(1);
+    //autonright(1); used to be auton neat?
+    //autonrightneat(1);
+    autonleftneat(1);
+    //toggleauto();
+    //autonrightneat(1);
 }
 
 #pragma endregion real
