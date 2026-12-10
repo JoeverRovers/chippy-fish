@@ -577,8 +577,8 @@ void PIDtuna(){
     // set position to x:0, y:0, heading:0
     chassis.setPose(0, 0, 0);
     // turn to face heading 90 with a very long timeout
-    // chassis.turnToHeading(90, 100000);
-    chassis.moveToPoint(0, 24, 4000);
+    chassis.turnToHeading(90, 4000);
+    // chassis.moveToPoint(0, 24, 4000);
 }
 
 
@@ -651,7 +651,7 @@ void opcontrol() {
             //autonleftneatskills(1); //was -1
             //autonleftneat(-1);
             //autonrightneat(1); //actualy right side??
-            autonleftneat(1);
+            PIDtuna();
             //autonrightneat(-1);
             //toggleauto();
         }
