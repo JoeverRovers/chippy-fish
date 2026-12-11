@@ -255,6 +255,9 @@ void tests() {
     wait(1000);
 
 }
+void tests2() {
+    chassis.setPose(60, 0, 0);
+    movetopoint(60, 60, 3000);
 
 void autontemplate() {
     /*
@@ -447,11 +450,12 @@ void opcontrol() {
 
         //auton
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)){
-            tests();
+            //tests();
+            tests2();
             //autonleft(1);
         }
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)){
-            PIDtuna();
+            autonskillsreal();
             //autonleft(-1);
         }
 
