@@ -327,7 +327,7 @@ void autonskillsreal() {
     #pragma endregion 0. starting position
     
 	#pragma region 1. toggle - (60, 0, 0) - 0 seconds elapsed - claw closed
-	toggleforward(); //this might not work
+	toggleforward(1); //this might not work
     chassis.moveToPoint(60, 60, 3000);
     #pragma endregion 1. toggle - (60, 0, 0) - 0 seconds elapsed - claw closed
     
