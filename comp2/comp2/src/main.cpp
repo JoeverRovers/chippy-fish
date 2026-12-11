@@ -152,39 +152,37 @@ void openclaw(){
 void closeclaw(){
     piston.set_value(true);
 }
-void toggleforward() {
-    toggles.move(127);
-    pros::delay(500); //adjust
-    toggles.move_velocity(0);     
+void toggleforward(int spins) { //AUTON ONLY
+    toggles.move_relative(900 * spins, 127);
+    pros::delay(1000 * spins);  
 }
-void toggleback() {
-    toggles.move(-127);
-    pros::delay(500);
-    toggles.move_velocity(0);     
+void toggleback(int spins) { //AUTON ONLY the delay might be still slow but if it works it works
+    toggles.move_relative(-900 * spins, 127);
+    pros::delay(1000 * spins);      
 }
 
-void liftrise(int time_in_milliseconds) {
+void liftrise(int time_in_milliseconds) { //lift up for a certain amount of seconds
     rightliftmotor.move(100);
     lefttliftmotor.move(100);
     pros::delay(time_in_milliseconds);
     rightliftmotor.move_velocity(0);
     lefttliftmotor.move_velocity(0);     
 }
-void liftlower(int time_in_milliseconds) {
+void liftlower(int time_in_milliseconds) { //lift down for a certain amount of seconds
     rightliftmotor.move(-100);
     lefttliftmotor.move(-100);
     pros::delay(time_in_milliseconds);
     rightliftmotor.move_velocity(0);
     lefttliftmotor.move_velocity(0);     
 }
-void liftup() {
+void liftup() { //life to up position waiting for moverealtive test
     rightliftmotor.move(100);
     lefttliftmotor.move(100);
     pros::delay(300);
     rightliftmotor.move_velocity(0);
     lefttliftmotor.move_velocity(0); 
 }
-void liftdown() {
+void liftdown() { //life to down position waiting for moverealtive test
     rightliftmotor.move(-67 * 0.67);
     lefttliftmotor.move(-67 * 0.67);
     pros::delay(180);
@@ -192,24 +190,8 @@ void liftdown() {
     lefttliftmotor.move_velocity(0); 
 }
 
-void turntoheading(int direction_in_degrees, int time_in_milliseconds) {
-    chassis.turnToHeading(direction_in_degrees, time_in_milliseconds); 
-}
-void movetopoint(int x_in_inches, int y_in_inches, int time_in_milliseconds) {
-    chassis.moveToPoint(x_in_inches, y_in_inches, time_in_milliseconds);
-}
 void wait(int time_in_milliseconds) {
     pros::delay(time_in_milliseconds);
-}
-
-void movemotor(int voltage, int time_in_milliseconds) {
-    wait(time_in_milliseconds);
-}
-void retractpiston(pros::ADIDigitalOut piston) {
-    piston.set_value(false);
-}
-void extendpiston(pros::ADIDigitalOut piston) {
-    piston.set_value(true);
 }
 
 void firstheight(){
@@ -263,7 +245,6 @@ void rel_liftup(){
     rightliftmotor.move_velocity(0);
     lefttliftmotor.move_velocity(0); 
 }
-
 void rel_liftdown(){
     // lift goes down for scoring
     // change vluaes as needed
@@ -284,9 +265,9 @@ void tests() {
     closeclaw();
     wait(1000);
 
-    toggleforward();
+    toggleforward(1);
     wait(1000);
-    toggleback();
+    toggleback(1);
     wait(1000);
 
     liftrise(1000);
@@ -294,15 +275,15 @@ void tests() {
     liftlower(1000);
     wait(1000);
 
-    turntoheading(90, 1000);
+    chassis.turnToHeading(90, 1000);
     wait(1000);
-    movetopoint(24, 0, 1000);
+    chassis.moveToPoint(24, 0, 1000);
     wait(1000);
 
 }
 void tests2() {
     chassis.setPose(60, 0, 0);
-    movetopoint(60, 60, 3000);
+    chassis.moveToPoint(60, 60, 3000);
 }
 
 void autontemplate() {
@@ -347,26 +328,26 @@ void autonskillsreal() {
     
 	#pragma region 1. toggle - (60, 0, 0) - 0 seconds elapsed - claw closed
 	toggleforward(); //this might not work
-    movetopoint(60, 60, 3000);
+    chassis.moveToPoint(60, 60, 3000);
     #pragma endregion 1. toggle - (60, 0, 0) - 0 seconds elapsed - claw closed
     
 	#pragma region 2. load - (60, 60, 0) - 3.5 seconds elapsed - claw closed
 	openclaw();
-    turntoheading(90, 1000);
+    chassis.turnToHeading(90, 1000);
     chassis.moveToPoint(67, 60, 3000,{.maxSpeed = 67}); //adjust hahaha 676767
     closeclaw(); //adjust
 
     chassis.moveToPoint(60, 60, 3000,{.forwards = false});
 
-    turntoheading(180, 1000);
+    chassis.turnToHeading(180, 1000);
     chassis.setPose(60, 60, 0);
-    movetopoint(60, 24, 3000);
+    chassis.moveToPoint(60, 24, 3000);
     #pragma endregion 2. load - (60, 60, 0) - 3.5 seconds elapsed - claw closed
     
     #pragma region 3. score - (60, 24, 180) - 5.5 seconds elapsed - claw closed
     liftup();
-    turntoheading(270, 1000);
-    movetopoint(55, 24, 3000); //adjust
+    chassis.turnToHeading(270, 1000);
+    chassis.moveToPoint(55, 24, 3000); //adjust
 
     wait(2000);
 
@@ -375,14 +356,14 @@ void autonskillsreal() {
     #pragma endregion 3. score - (60, 24, 180) - 5.5 seconds elapsed - claw closed
 
     #pragma region 4. gopark1 - (55, 24, 180) - 10.1 seconds elapsed - claw open
-    turntoheading(180, 1000);
-    movetopoint(55, 0, 3000); //adjust
+    chassis.turnToHeading(180, 1000);
+    chassis.moveToPoint(55, 0, 3000); //adjust
     #pragma endregion 4. gopark1 - (55, 24, 180) - 10.1 seconds elapsed - claw open
 
     #pragma region 4. gopark2 - (55, 0, 180) - 14.1 seconds elapsed - claw open
-    turntoheading(270, 1000);
-    movetopoint(6, 0, 3000); //adjust
-    turntoheading(315, 1000);
+    chassis.turnToHeading(270, 1000);
+    chassis.moveToPoint(6, 0, 3000); //adjust
+    chassis.turnToHeading(315, 1000);
     #pragma endregion 4. gopark2 - (55, 0, 180) - 14.1 seconds elapsed - claw open
 
 	/*
